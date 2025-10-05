@@ -1,0 +1,194 @@
+local Luna = loadstring(game:HttpGet("https://raw.githubusercontent.com/Nebula-Softworks/Luna-Interface-Suite/refs/heads/master/source.lua", true))()
+
+local Bind = Tab:CreateBind({
+	Name = "CV OPEN/CLOSE BIND",
+	Description = nil,
+	CurrentBind = "k", -- Check Roblox Studio Docs For KeyCode Names
+	HoldToInteract = false, -- When true, Instead of toggling, You hold to achieve the active state of the Bind
+    	Callback = function()
+    	end,
+
+	OnChangedCallback = function(Bind)
+	 Window.Bind = Bind
+	end,
+}, "WindowMenuBind1") -- A flag is the identifier for the configuration file, make sure every element has a different flag if you're using configuration saving to ensure no overlaps
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local Teams = game:GetService("Teams")
+local Camera = Workspace.CurrentCamera
+local LocalPlayer = Players.LocalPlayer
+
+local Window = Luna:CreateWindow({
+	Name = "CV", -- This Is Title Of Your Window
+	Subtitle = nil, -- A Gray Subtitle next To the main title.
+	LogoID = "82795327169782", -- The Asset ID of your logo. Set to nil if you do not have a logo for Luna to use.
+	LoadingEnabled = true, -- Whether to enable the loading animation. Set to false if you do not want the loading screen or have your own custom one.
+	LoadingTitle = "CV", -- Header for loading screen
+	LoadingSubtitle = "by CV SCRIPTS", -- Subtitle for loading screen
+
+	ConfigSettings = {
+		RootFolder = nil, -- The Root Folder Is Only If You Have A Hub With Multiple Game Scripts and u may remove it. DO NOT ADD A SLASH
+		ConfigFolder = "CV Hub" -- The Name Of The Folder Where Luna Will Store Configs For This Script. DO NOT ADD A SLASH
+	},
+
+	KeySystem = false, -- As Of Beta 6, Luna Has officially Implemented A Key System!
+	KeySettings = {
+		Title = "Luna Example Key",
+		Subtitle = "Key System",
+		Note = "Best Key System Ever! Also, Please Use A HWID Keysystem like Pelican, Luarmor etc. that provide key strings based on your HWID since putting a simple string is very easy to bypass",
+		SaveInRoot = false, -- Enabling will save the key in your RootFolder (YOU MUST HAVE ONE BEFORE ENABLING THIS OPTION)
+		SaveKey = true, -- The user's key will be saved, but if you change the key, they will be unable to use your script
+		Key = {"Example Key"}, -- List of keys that will be accepted by the system, please use a system like Pelican or Luarmor that provide key strings based on your HWID since putting a simple string is very easy to bypass
+		SecondAction = {
+			Enabled = true, -- Set to false if you do not want a second action,
+			Type = "Link", -- Link / Discord.
+			Parameter = "" -- If Type is Discord, then put your invite link (DO NOT PUT DISCORD.GG/). Else, put the full link of your key system here.
+		}
+	}
+})
+
+local playerTab = Window:CreateTab({
+	Name = "PLAYER",
+	Icon = "view_in_ar",
+	ImageSource = "Material",
+	ShowTitle = true -- 
+})
+
+local Slider = Tab:CreateSlider({
+	Name = "WALK SPEED",
+	Range = {1, 1000}, -- The Minimum And Maximum Values Respectively
+	Increment = 5, -- Basically The Changing Value/Rounding Off
+	CurrentValue = 10, -- The Starting Value
+    	Callback = function(Value)
+			game.Players.LocalPlayer.Character:SetAttribute("SpeedMultiplier", Value)
+    	end
+}, "Slider1")
+
+local Slider = Tab:CreateSlider({
+	Name = "DASH LENGHT",
+	Range = {1, 1000}, -- The Minimum And Maximum Values Respectively
+	Increment = 5, -- Basically The Changing Value/Rounding Off
+	CurrentValue = 1, -- The Starting Value
+    	Callback = function(Value)
+			game.Players.LocalPlayer.Character:SetAttribute("DashLength", Value)
+    	end
+}, "Slider2") -- A flag is the identifier for the configuration file, make sure every element has a different flag if you're using configuration saving to ensure no overlaps
+
+local Slider = Tab:CreateSlider({
+	Name = "JUMP HEIGHT ",
+	Range = {10, 500}, -- The Minimum And Maximum Values Respectively
+	Increment = 5, -- Basically The Changing Value/Rounding Off
+	CurrentValue = 10, -- The Starting Value
+    	Callback = function(Value)
+			game.Players.LocalPlayer.Character.Humanoid.JumpPower = Value
+    	end
+}, "Slider3") -- A flag is the identifier for the configuration file, make sure every element has a different flag if you're using configuration saving to ensure no overlaps
+
+local Tab = Window:CreateTab({
+	Name = "Exploits",
+	Icon = "view_in_ar",
+	ImageSource = "Material",
+	ShowTitle = true -- 
+})
+
+local Toggle = Tab:CreateToggle({
+	Name = "aimbot",
+	Description = nil,
+	CurrentValue = false,
+    	Callback = function(Value)
+			local function getClosestTarget()
+    local closest = nil
+    local shortestDist = math.huge
+    local origin = Camera.CFrame.Position
+
+    for _, plr in pairs(Players:GetPlayers()) do
+        -- Team check condition
+        local teamCheckPassed = not hacks.TeamCheck or (plr.Team ~= LocalPlayer.Team)
+        
+        if plr ~= LocalPlayer and teamCheckPassed and plr.Character and plr.Character:FindFirstChild("Head") then
+            local head = plr.Character.Head
+            local screenPos, onScreen = Camera:WorldToViewportPoint(head.Position)
+
+            if onScreen then
+                -- Wall check
+                local rayParams = RaycastParams.new()
+                rayParams.FilterDescendantsInstances = {LocalPlayer.Character}
+                rayParams.FilterType = Enum.RaycastFilterType.Blacklist
+                rayParams.IgnoreWater = true
+
+                local result = Workspace:Raycast(origin, (head.Position - origin).Unit * 500, rayParams)
+
+                if result and result.Instance:IsDescendantOf(plr.Character) then
+                    local dist = (Vector2.new(screenPos.X, screenPos.Y) - Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)).Magnitude
+                    if dist < shortestDist then
+                        shortestDist = dist
+                        closest = head
+    return closest
+end
+}, "Toggle1") 
+
+local Toggle = Tab:CreateToggle({
+	Name = "ESP",
+	Description = nil,
+	CurrentValue = false,
+    	Callback = function(Value)
+			local espHighlights = {}
+
+local function clearESP()
+    for _, h in pairs(espHighlights) do
+        if h and h.Parent then
+            h:Destroy()
+        end
+    end
+    espHighlights = {}
+end
+
+local function updateESP()
+    clearESP()
+    for _, plr in pairs(Players:GetPlayers()) do
+        -- Team check condition
+        local teamCheckPassed = not hacks.TeamCheck or (plr.Team ~= LocalPlayer.Team)
+        
+        if plr ~= LocalPlayer and teamCheckPassed and plr.Character and plr.Character:FindFirstChild("Head") then
+            local highlight = Instance.new("Highlight")
+            highlight.Name = "ESP_Highlight"
+            highlight.Adornee = plr.Character
+            highlight.FillColor = Color3.fromRGB(255, 0, 0)
+            highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+            highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+            highlight.Parent = plr.Character
+            table.insert(espHighlights, highlight)
+    	end
+}, "Toggle2") 
+
+RunService.RenderStepped:Connect(function()
+    if hacks.Aimbot then
+        local target = getClosestTarget()
+        if target then
+            local camPos = Camera.CFrame.Position
+            Camera.CFrame = CFrame.new(camPos, target.Position)
+        end
+    end
+
+    if hacks.Triggerbot then
+        local enemyChar = getEnemyInCrosshair()
+        if enemyChar then
+            simulateMobileFire()
+        end
+    end
+
+    if hacks.ESP then
+        updateESP()
+    else
+        clearESP()
+    end
+end)
+
+local Tab = Window:CreateTab({
+	Name = "RANDOM",
+	Icon = "view_in_ar",
+	ImageSource = "Material",
+	ShowTitle = true -- 
+})
